@@ -71,6 +71,25 @@ h2{font:500 clamp(36px,6.5vw,44px)/1.05 'Cormorant Garamond',Georgia,serif;color
 .mapinfo .hint{margin:0;color:var(--mute);font-weight:300}
 .mapinfo .t{font-size:12px;font-weight:500;color:var(--rust)}
 .mapinfo h3{font:600 23px/1.15 'Cormorant Garamond',Georgia,serif;margin:2px 0 12px}
+.mapinfo{padding:0;overflow:hidden}
+.mapinfo>.hint{padding:16px 18px}
+.mi-ph{height:150px;background:var(--linen,#efe7da);position:relative;overflow:hidden}
+.mi-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mi-strip{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory}
+.mi-strip img{flex:0 0 85%;scroll-snap-align:start}
+.mi-ph0{display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#F5F0E6),color-mix(in srgb,var(--c) 45%,#F5F0E6))}
+.mi-ph0>span{font:600 54px/1 'Cormorant Garamond',Georgia,serif;color:#fff;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.12)}
+.mi-ph0 .mi-logo{width:84px;height:84px;object-fit:contain;border-radius:50%;background:#fff;padding:6px}
+.mi-ph0 a{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);color:#3a2a20;font-size:12.5px;font-weight:500;padding:7px 11px;border-radius:999px;text-decoration:none}
+.mi-ph0 a svg,.mi-rows svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+.mi-b{padding:14px 18px 16px}
+.mapinfo .mi-b h3{margin:2px 0 10px}
+.mi-rows{display:grid;gap:7px;font-size:14px;margin-bottom:10px}
+.mi-rows>div{display:flex;gap:9px;align-items:flex-start}
+.mi-rows svg{margin-top:2px;color:var(--rust)}
+.mi-rows i{color:var(--mute);font-style:normal;font-size:12.5px}
+.mi-rows .st{font-weight:600}.mi-rows .st.open{color:#4F7A4A}.mi-rows .st.closed{color:#A24A3A}
+.mi-d{margin:0 0 12px;color:var(--mute);font-size:14px;line-height:1.55;font-weight:300}
 .moment{margin:28px 0 0;position:relative;border-radius:22px;overflow:hidden;background:var(--deep)}
 .moment img{width:100%;height:clamp(360px,90vw,560px);object-fit:cover;object-position:60% 55%}
 .moment figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 18px;background:linear-gradient(180deg,transparent,rgba(30,15,10,.72));color:var(--cream);font:italic 500 21px/1.25 'Cormorant Garamond',Georgia,serif}
@@ -535,7 +554,7 @@ const PICKS=[
 ];
 const pin='<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const ph='<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const phI=ph;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mono=n=>{const w=n.replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/);return /^\d/.test(w[0])?w[0].replace(/\D.*$/,''):(w[0][0]+(w[1]&&!/^(by|de|&)$/i.test(w[1])?w[1][0]:'')).toUpperCase()};
 
 const HOME={la:10.36819,lo:103.8478};
@@ -597,9 +616,29 @@ const drawMap=()=>{const W=mapSvg.clientWidth||360,H=mapSvg.clientHeight||450;if
   return `<g class="pin${mSel===i?' sel':''}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="16" fill="transparent"/><circle class="dot" r="${r}" fill="${col}"/></g>`}).join('');
  mapSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);mapSvg.innerHTML=out};
 const drawLeg=()=>{mapLeg.innerHTML=Object.entries(CATS).filter(([c])=>c!=='home').map(([c,[l,col]])=>`<button data-c="${c}" aria-pressed="${mOn.has(c)}"><i style="background:${col}"></i>${esc(l)}</button>`).join('')};
-const showInfo=i=>{const p=MAP_PTS[i];if(!p)return;const u=placeUrl(p);
- mapInfo.innerHTML=`<span class="t">${esc(CATS[p.c][0])}</span><h3>${esc(p.n)}</h3>${u?`<a class="btn fill" href="${u}" target="_blank" rel="noopener">${pin}Directions</a>`:`<p class="hint">You're home. Welcome back.</p>`}`};
-mapSvg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g)return;mSel=+g.dataset.i;showInfo(mSel);drawMap()});
+const PR={"40six Beach Haus":"about 150–350k","Chill Bistro":"about 150–350k","Peppercorn Beach Resort":"about 150–300k","Sunset Story":"about 200–400k","LŨA":"about 100–250k","Hoàng Dự Seafood":"about 200–400k","Bar À Vin by Mo":"drinks about 100–250k","Quán Quen":"about 50–150k","Bún Bò":"about 40–70k","Cơm Tấm Gành Dầu":"about 50k","Mía's Café":"drinks about 30–60k","Tiệm Cà Phê Hoa Phủ":"drinks about 35–60k","Starbucks Grand World":"drinks about 70–130k","Highlands Coffee Grand World":"drinks about 40–80k","MB Bank ATM":"Foreign cards: about 3.3% fee","Gym & Fitness":"Day pass 40k","Top Gym Gành Dầu":"Day pass 40k","Nova Fitness Retreat":"Day pass about $15","Vịnh Sao Biển":"about 200–400k","Jerry's Floating Bar":"about 80–200k","Kiki's Coconut":"about 150–300k","Rory's Beach Bar":"about 150–300k","Huỳnh Bình":"about 100–250k","On The Rock":"about 300–600k","Chuồn Chuồn Bistro & Bar":"about 200–400k","SSam":"about 150–300k","Seok2 Pocha":"about 150–300k","Pizzamo":"about 150–300k","The Home Pizza":"about 150–350k","Mì Tê (Lý Thường Kiệt)":"about 50–90k","Bún Quậy Kiến Xây":"about 40–80k","Bonchon":"about 120–250k","Simone's Deli & Co.":"about 150–300k","Saigonese Eatery":"about 250–500k","Heat & Honey":"about 100–250k","AM PM 2 Specialty Coffee":"drinks about 50–100k","Sailing Club Beach Club":"about 300–600k","Origin 1982":"cocktails about 150–250k","Grand World Night Market":"seafood priced per kilo","Dương Đông Night Market":"street food about 30–150k","Vui-Fest Bazaar":"street food about 30–150k","Long Beach Walking Street":"about 150–400k"};
+const IMG={};
+const findInfo=p=>{const all=(typeof ALL!=='undefined'?ALL:[]);const nn=t=>norm(t).replace(/[^a-z0-9]/g,'');
+ let x=all.find(o=>(p.id&&o.id===p.id)||(p.u&&o.u===p.u));if(x)return {x,b:null};
+ for(const o of all){if(!o.b)continue;const b=o.b.find(b=>(p.id&&b.id===p.id)||(p.u&&b.u===p.u));if(b)return {x:o,b}}
+ const k=nn(p.n.replace(/\s*\(.*\)/,''));x=all.find(o=>nn(o.n)===k)||all.find(o=>nn(o.n).startsWith(k)||k.startsWith(nn(o.n)));return {x:x||null,b:null}};
+const clockI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const tagI='<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>';
+const camI='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const showInfo=i=>{const p=MAP_PTS[i];if(!p)return;const u=placeUrl(p);const col=CATS[p.c][1];
+ if(p.c==='home'){const g=document.querySelector('#gallery img');
+  mapInfo.innerHTML=`${g?`<div class="mi-ph"><img src="${g.src}" alt=""></div>`:''}<div class="mi-b"><span class="t">${esc(CATS.home[0])}</span><h3>${esc(p.n)}</h3><p class="hint">You're home. Check-in from 3:00 PM, check-out by 12:00 PM.</p></div>`;return}
+ const {x,b}=findInfo(p);const h=b?b.h:(x&&x.h)||'';const o=openState(h);const d=x?distInfo(x):'';const pr=PR[p.n]||'';const ph=x&&x.p;
+ const pics=(IMG[p.n]||[]);const logo=x&&x.logo;
+ const photo=pics.length?`<div class="mi-ph mi-strip">${pics.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>`
+  :`<div class="mi-ph mi-ph0" style="--c:${col}">${logo?`<img class="mi-logo" src="${logo}" alt="">`:`<span>${esc(mono((x&&x.n)||p.n))}</span>`}${u?`<a href="${u}" target="_blank" rel="noopener">${camI}Photos & menu</a>`:''}</div>`;
+ mapInfo.innerHTML=`${photo}<div class="mi-b"><span class="t">${esc((x&&x.t)||CATS[p.c][0])}</span><h3>${esc(p.n)}</h3>
+ <div class="mi-rows">${(h||o)?`<div>${clockI}<span>${o?`<b class="st ${o}">${o==='open'?'Open now':'Closed now'}</b> · `:''}${esc(h||'Hours vary')}</span></div>`:''}
+ ${pr?`<div>${tagI}<span>${esc(pr)}${/^(about|drinks|cocktails|street)/i.test(pr)?' <i>VND per person</i>':''}</span></div>`:''}
+ ${d?`<div>${walkI}<span>${esc(d)}</span></div>`:''}</div>
+ ${x&&x.d?`<p class="mi-d">${esc(x.d)}</p>`:''}
+ <div class="acts">${u?`<a class="btn fill" href="${u}" target="_blank" rel="noopener">${pin}Directions</a>`:''}${ph?`<a class="btn" href="tel:${ph.replace(/[^+\d]/g,'')}">${phI}Call</a>`:''}</div></div>`};
+mapSvg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g)return;mSel=+g.dataset.i;showInfo(mSel);drawMap();const r=mapInfo.getBoundingClientRect();if(r.bottom>innerHeight-70)mapInfo.scrollIntoView({behavior:'smooth',block:'end'})});
 mapLeg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;mOn.has(c)?mOn.delete(c):mOn.add(c);drawLeg();drawMap()});
 mapView.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mView=b.dataset.v;mapView.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
 const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapSvg);drawLeg();drawMap();

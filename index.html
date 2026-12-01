@@ -233,11 +233,10 @@ body{background:var(--bg);font-weight:300;letter-spacing:.005em;
 .hero .photo{position:absolute;inset:0;height:100%!important;-webkit-mask-image:none;mask-image:none;filter:saturate(.9) brightness(.82)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,13,.15) 0%,rgba(20,16,13,0) 30%,rgba(20,16,13,.55) 62%,var(--bg) 100%)}
 .hero-in{position:relative;z-index:1;margin:0 auto;padding:0 max(7vw,24px) clamp(56px,11vh,96px)}
-.hero-in .logo{width:112px;opacity:.95}
+.hero-in .logo{width:168px;box-sizing:content-box;padding:22px 26px 18px;background:#924730;opacity:1;box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
 .hero h1{font:300 clamp(40px,10vw,64px)/1.02 'Cormorant Garamond',Georgia,serif;margin:26px 0 14px;letter-spacing:-.015em}
 .hero p{font-size:14.5px;color:rgba(238,227,210,.78);max-width:360px}
 .hero .where{margin-top:22px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(238,227,210,.5)}
-.hero-in::after{content:"";display:block;width:1px;height:44px;margin:30px auto 0;background:linear-gradient(180deg,rgba(238,227,210,.5),transparent)}
 /* nav — quiet text tabs with a warm underline */
 nav{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
 nav .row{gap:2px;padding:6px max(5vw,14px)}
@@ -309,6 +308,7 @@ h2{font:300 clamp(40px,9vw,56px)/1.02 'Cormorant Garamond',Georgia,serif;letter-
 .fab{background:var(--ink);color:var(--bg);border-radius:2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
 .toast{border-radius:2px}
 footer .motto{font-weight:300;font-size:26px}
+footer img.night{width:96px;box-sizing:content-box;padding:14px 18px 11px;background:#924730}
 footer{padding-top:30px}
 .empty{border-radius:4px}
 .mapinfo h3,.wifi-h,.wo-h span,.sunnow b{font-weight:400!important}.mapinfo h3{font-size:27px}

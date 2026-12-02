@@ -311,6 +311,8 @@ footer .motto{font-weight:300;font-size:26px}
 footer img.night{width:110px}
 footer{padding-top:30px}
 .empty{border-radius:4px}
+.times .tm{display:block;margin-top:4px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.times b,.sunnow b,h2,.card h3{font-variant-numeric:lining-nums}
 footer{position:relative;overflow:hidden;padding:150px 20px 120px;margin-top:20px;min-height:78svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 footer>*{position:relative;z-index:2}
 footer>img.fbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;z-index:0;margin:0;filter:saturate(.95) brightness(.85)}
@@ -385,7 +387,7 @@ footer img.night{filter:drop-shadow(0 0 16px rgba(20,16,13,.9))}
     </div>
 
     <div class="co-time">
-      <div class="times"><div><span class="k">Check-in from</span><b>3:00 PM</b></div><div><span class="k">Check-out by</span><b>12:00 PM</b></div></div>
+      <div class="times"><div><span class="k">Check-in from</span><b>15:00</b><small class="tm">3 pm</small></div><div><span class="k">Check-out by</span><b>12:00</b><small class="tm">noon</small></div></div>
       <p>Need to arrive early, leave earlier, or hoping for a late check-out? Just let us know in advance and we'll do our best, depending on availability.</p>
       <div class="acts"><a class="btn fill" href="https://wa.me/84904682494?text=Hi%20N%E1%BA%BEP%20Haus%2C%20could%20I%20request%20a%20late%20check-out%3F" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Ask for late check-out</a></div>
     </div>
@@ -748,7 +750,10 @@ tabs.innerHTML=TABS.map(([id,l])=>`<a href="#${id}" data-t="${id}">${l}</a>`).jo
 const show=()=>{let h=location.hash.slice(1);if(!TABS.some(t=>t[0]===h))h='welcome';
  TABS.forEach(([id])=>{document.getElementById(id).hidden=id!==h});
  tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===h))};
-window.addEventListener('hashchange',()=>{show();document.querySelector('nav').scrollIntoView({block:'start'})});show();
+const toTop=()=>{const n=document.querySelector('nav');const m=document.querySelector('main');const y=Math.max(0,m.getBoundingClientRect().top+scrollY-n.offsetHeight);requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'auto'});document.documentElement.scrollTop=y;document.body.scrollTop=y})};
+window.addEventListener('hashchange',()=>{show();toTop()});show();
+tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();toTop()}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.closest('nav'))return;const h=a.getAttribute('href');if(h===location.hash&&TABS.some(t=>'#'+t[0]===h)){e.preventDefault();toTop()}});
 const toast=document.getElementById('toast');let tt;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
  let msg='Number copied';try{await navigator.clipboard.writeText(b.dataset.copy)}catch(_){msg=b.dataset.copy}
@@ -784,7 +789,7 @@ const tagI='<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx=
 const camI='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const showInfo=i=>{const p=MAP_PTS[i];if(!p)return;const u=placeUrl(p);const col=CATS[p.c][1];
  if(p.c==='home'){const g=document.querySelector('#gallery img');
-  mapInfo.innerHTML=`${g?`<div class="mi-ph"><img src="${g.src}" alt=""></div>`:''}<div class="mi-b"><span class="t">${esc(CATS.home[0])}</span><h3>${esc(p.n)}</h3><p class="hint">You're home. Check-in from 3:00 PM, check-out by 12:00 PM.</p></div>`;return}
+  mapInfo.innerHTML=`${g?`<div class="mi-ph"><img src="${g.src}" alt=""></div>`:''}<div class="mi-b"><span class="t">${esc(CATS.home[0])}</span><h3>${esc(p.n)}</h3><p class="hint">You're home. Check-in from 15:00, check-out by 12:00 noon.</p></div>`;return}
  const {x,b}=findInfo(p);const h=b?b.h:(x&&x.h)||'';const o=openState(h);const d=x?distInfo(x):'';const pr=PR[p.n]||'';const ph=x&&x.p;
  const pics=(IMG[p.n]||[]);const logo=x&&x.logo;
  const photo=pics.length?`<div class="mi-ph mi-strip">${pics.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>`
